@@ -1,0 +1,37 @@
+body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+}
+
+.container-custom {
+    margin-top: 50px;
+}
+
+.card-custom {
+    border-radius: 15px;
+    padding: 20px;
+    background: white;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.table {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+h2 {
+    color: white;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.btn-custom {
+    border-radius: 20px;
+}
+
+input,
+select {
+    border-radius: 10px !important;
+}

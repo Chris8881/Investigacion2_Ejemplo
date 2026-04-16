@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Usuarios</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <div class="container container-custom">
+
+        <h2>Sistema de Usuarios</h2>
+
+        <!-- ALERTAS -->
+        <div id="alerta"></div>
+
+        <div class="card-custom mb-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <input type="text" id="nombre" class="form-control" placeholder="Nombre">
+                </div>
+                <div class="col-md-3">
+                    <input type="number" id="edad" class="form-control" placeholder="Edad">
+                </div>
+                <div class="col-md-3">
+                    <select id="rol" class="form-select">
+                        <option value="1">Admin</option>
+                        <option value="2">Cliente</option>
+                        <option value="3">Empleado</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button onclick="agregar()" class="btn btn-success w-100 btn-custom">
+                        Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <table class="table table-hover text-center shadow">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Edad</th>
+                    <th>Rol</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tabla"></tbody>
+        </table>
+
+    </div>
+
+    <script>
+        const API = "http://localhost/Ejemplo_API/api.php"; // CAMBIA SI ES NECESARIO
+
+        // 🔔 ALERTAS
+        function mostrarAlerta(mensaje, tipo = "success") {
+            const alerta = document.getElementById("alerta");
+            alerta.innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show">
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+        }
+
+        // 👉 CARGAR DATOS
+        function cargarDatos() {
+            fetch(API)
+                .then(res => res.json())
+                .then(data => {
+                    const tabla = document.getElementById("tabla");
+                    tabla.innerHTML = "";
+
+                    data.forEach(u => {
+                        tabla.innerHTML += `
+            <tr>
+                <td>${u.id}</td>
+                <td>${u.nombre}</td>
+                <td>${u.edad}</td>
+                <td>${u.rol}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm"
+                        onclick="editar(${u.id}, '${u.nombre}', ${u.edad})">
+                        Editar
+                    </button>
+
+                    <button class="btn btn-danger btn-sm"
+                        onclick="eliminar(${u.id})">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+            `;
+                    });
+                })
+                .catch(() => mostrarAlerta("Error al cargar datos", "danger"));
+        }
+
+        // 👉 CREAR (POST)
+        function agregar() {
+            const nombre = document.getElementById("nombre").value;
+            const edad = document.getElementById("edad").value;
+            const id_rol = document.getElementById("rol").value;
+
+            if (!nombre || !edad) {
+                mostrarAlerta("Completa todos los campos", "warning");
+                return;
+            }
+
+            fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nombre, edad, id_rol })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        mostrarAlerta(data.error, "danger");
+                    } else {
+                        mostrarAlerta("Usuario agregado");
+                        limpiarCampos();
+                        cargarDatos();
+                    }
+                });
+        }
+
+        // 👉 EDITAR (PUT)
+        function editar(id, nombre, edad) {
+            const nuevoNombre = prompt("Nuevo nombre:", nombre);
+            const nuevaEdad = prompt("Nueva edad:", edad);
+
+            if (!nuevoNombre || !nuevaEdad) return;
+
+            fetch(API, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    id,
+                    nombre: nuevoNombre,
+                    edad: nuevaEdad
+                })
+            })
+                .then(res => res.text()) // IMPORTANTE
+                .then(data => {
+                    console.log("PUT:", data);
+
+                    if (data.includes("error")) {
+                        mostrarAlerta("Error al actualizar", "danger");
+                    } else {
+                        mostrarAlerta("Usuario actualizado");
+                        cargarDatos();
+                    }
+                });
+        }
+
+        // 👉 ELIMINAR (DELETE)
+        function eliminar(id) {
+            if (!confirm("¿Seguro que deseas eliminar este usuario?")) return;
+
+            fetch(API, {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id })
+            })
+                .then(res => res.text()) // IMPORTANTE
+                .then(data => {
+                    console.log("DELETE:", data);
+
+                    if (data.includes("error")) {
+                        mostrarAlerta("Error al eliminar", "danger");
+                    } else {
+                        mostrarAlerta("Usuario eliminado");
+                        cargarDatos();
+                    }
+                });
+        }
+
+        // 🧹 LIMPIAR
+        function limpiarCampos() {
+            document.getElementById("nombre").value = "";
+            document.getElementById("edad").value = "";
+        }
+
+        // INICIO
+        cargarDatos();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
